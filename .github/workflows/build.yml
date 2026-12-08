@@ -15,7 +15,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
       - id: build
         run: bash ci/build_apk.sh
       - uses: softprops/action-gh-release@v2
