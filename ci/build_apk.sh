@@ -22,7 +22,7 @@ cp -r "$GITHUB_WORKSPACE/pirateblocks/." "$G/"
 SDKM=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | sort -V | tail -1)
 echo "sdkmanager: $SDKM"
 yes | "$SDKM" --licenses > /dev/null 2>&1 || true
-"$SDKM" 'platforms;android-34' 'build-tools;34.0.0' 'ndk;30.0.16248370'
+"$SDKM" 'platforms;android-36' 'platforms;android-34' 'build-tools;34.0.0' 'ndk;30.0.16248370'
 printf 'sdk.dir=%s\n' "$ANDROID_HOME" > luanti/android/local.properties
 
 # --- android patches ---
@@ -30,7 +30,7 @@ cd luanti/android
 sed -i 's|<string name="label">Luanti</string>|<string name="label">Pirate Blocks</string>|' app/src/main/res/values/strings.xml
 cp "$G/menu/icon.png" app/src/main/res/mipmap/ic_launcher.png
 sed -i "s|applicationId 'net.minetest.minetest'|applicationId 'com.clipforge.pirateblocks'|" app/build.gradle
-sed -i 's|compileSdk = 36|compileSdk = 34|; s|targetSdkVersion 36|targetSdkVersion 34|' app/build.gradle
+sed -i 's|targetSdkVersion 36|targetSdkVersion 34|' app/build.gradle
 sed -i "s|include 'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'|include 'arm64-v8a'|" app/build.gradle
 python3 - <<'PYEOF'
 p = "app/build.gradle"
