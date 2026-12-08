@@ -19,8 +19,10 @@ rm -rf "$G/.git"
 cp -r "$GITHUB_WORKSPACE/pirateblocks/." "$G/"
 
 # --- android SDK/NDK ---
-yes | sdkmanager --licenses > /dev/null 2>&1 || true
-sdkmanager 'platforms;android-34' 'build-tools;34.0.0' 'ndk;30.0.16248370'
+SDKM=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | sort -V | tail -1)
+echo "sdkmanager: $SDKM"
+yes | "$SDKM" --licenses > /dev/null 2>&1 || true
+"$SDKM" 'platforms;android-34' 'build-tools;34.0.0' 'ndk;30.0.16248370'
 printf 'sdk.dir=%s\n' "$ANDROID_HOME" > luanti/android/local.properties
 
 # --- android patches ---
