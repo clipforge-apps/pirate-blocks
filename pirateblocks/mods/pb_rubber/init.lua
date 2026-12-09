@@ -11,23 +11,27 @@ local FORMS = {
 		title = "Deckhand Form",
 		desc = "Your natural rubber body. Balanced and tough.",
 		speed = 1, jump = 1, gravity = 1, armor = 60,
-		skin = "pb_skin_deckhand.png", tag = "#d0d0d0",
+		skin = "pb_skin_deckhand.png", tag = "#e8e8e8", size = 1.0, glow = 0,
+		aura = {tex = "pb_aura_white.png", amount = 3, size = 2.0, glow = 5, vy = 0.5, spread = 0.6},
 		skill = "Rubber Snap", skill_desc = "snap forward in a blink (press E)",
 		skill_cd = 4,
 	},
 	balloon = {
 		title = "Balloon Form",
 		desc = "Inflated like a balloon: huge bouncy jumps, slow gentle falls.",
-		speed = 0.9, jump = 1.6, gravity = 0.35, armor = 60, size = 1.15, aura = "pb_aura_steam.png",
-		skin = "pb_skin_balloon.png", tag = "#a0e0ff",
+		speed = 0.9, jump = 1.6, gravity = 0.35, armor = 60,
+		size = 1.35, sizex = 1.45, sizey = 1.3, glow = 3,
+		skin = "pb_skin_balloon.png", tag = "#9fdcff",
+		aura = {tex = "pb_aura_bubble.png", amount = 5, size = 3.4, glow = 8, vy = 0.7, spread = 1.0},
 		skill = "Cannonball", skill_desc = "launch yourself sky-high (press E)",
 		skill_cd = 8,
 	},
 	fleet = {
 		title = "Fleet Form",
 		desc = "Blood pumping hot: blistering speed and a vanishing dash.",
-		speed = 1.65, jump = 1.15, gravity = 1, armor = 80, glow = 4, aura = "pb_aura_red.png",
-		skin = "pb_skin_fleet.png", tag = "#ff7070",
+		speed = 1.65, jump = 1.15, gravity = 1, armor = 80, size = 0.95, glow = 8,
+		skin = "pb_skin_fleet.png", tag = "#ff5a4a",
+		aura = {tex = "pb_aura_red.png", amount = 7, size = 3.0, glow = 13, vy = 1.8, spread = 0.7},
 		weapon = "pb_rubber:jet_fists",
 		skill = "Vanish Dash", skill_desc = "dash so fast you blur (press E)",
 		skill_cd = 3,
@@ -35,8 +39,10 @@ local FORMS = {
 	ironhide = {
 		title = "Ironhide Form",
 		desc = "Rubber hardened like armor plate: crushing fists, heavy guard.",
-		speed = 0.85, jump = 0.95, gravity = 1, armor = 25, size = 1.05, aura = "pb_aura_iron.png",
-		skin = "pb_skin_ironhide.png", tag = "#9098a8",
+		speed = 0.85, jump = 0.95, gravity = 1, armor = 25,
+		size = 1.18, sizex = 1.28, sizey = 1.15, glow = 5, arm = "ironhide",
+		skin = "pb_skin_ironhide.png", tag = "#b8c2d4",
+		aura = {tex = "pb_aura_iron.png", amount = 6, size = 2.6, glow = 10, vy = 0.8, spread = 1.1},
 		weapon = "pb_rubber:iron_fists",
 		skill = "Shock Stomp", skill_desc = "slam the ground, hurting all nearby foes (press E)",
 		skill_cd = 10,
@@ -44,8 +50,10 @@ local FORMS = {
 	titan = {
 		title = "Titan Form",
 		desc = "Giant-sized fists: slow, but every blow lands like a cannon.",
-		speed = 0.75, jump = 0.9, gravity = 1, armor = 50, size = 1.4, aura = "pb_aura_ember.png",
-		skin = "pb_skin_titan.png", tag = "#ff9040",
+		speed = 0.75, jump = 0.9, gravity = 1, armor = 50,
+		size = 1.75, sizex = 1.6, sizey = 1.75, glow = 5, arm = "titan",
+		skin = "pb_skin_titan.png", tag = "#ffa040",
+		aura = {tex = "pb_aura_ember.png", amount = 9, size = 3.4, glow = 13, vy = 1.2, spread = 1.3},
 		weapon = "pb_rubber:titan_fist",
 		skill = "Ground Breaker", skill_desc = "a colossal slam that wrecks everything around you (press E)",
 		skill_cd = 15,
@@ -53,8 +61,10 @@ local FORMS = {
 	coil = {
 		title = "Coil Form",
 		desc = "Serpent style: whip-fast, long-reach strikes and a viper dash.",
-		speed = 1.35, jump = 1.2, gravity = 0.9, armor = 70, size = 0.9, aura = "pb_aura_violet.png",
-		skin = "pb_skin_coil.png", tag = "#70e080",
+		speed = 1.35, jump = 1.2, gravity = 0.9, armor = 70,
+		size = 1.1, sizex = 0.95, sizey = 1.12, glow = 7,
+		skin = "pb_skin_coil.png", tag = "#78f090",
+		aura = {tex = "pb_aura_violet.png", amount = 6, size = 2.8, glow = 12, vy = 1.0, spread = 0.9},
 		weapon = "pb_rubber:coil_lash",
 		skill = "Viper Dash", skill_desc = "a long coiling lunge (press E)",
 		skill_cd = 4,
@@ -62,14 +72,20 @@ local FORMS = {
 	dawn = {
 		title = "Dawn Form",
 		desc = "Sun-awakened rubber: glowing, swift and mighty. The Pirate King's peak.",
-		speed = 1.45, jump = 1.45, gravity = 0.9, armor = 30, size = 1.1, glow = 12, aura = "pb_aura_dawn.png",
-		skin = "pb_skin_dawn.png", tag = "#ffd860",
+		speed = 1.45, jump = 1.45, gravity = 0.9, armor = 30,
+		size = 1.45, sizex = 1.35, sizey = 1.45, glow = 15,
+		skin = "pb_skin_dawn.png", tag = "#ffe27a",
+		aura = {tex = "pb_aura_dawn.png", amount = 12, size = 3.8, glow = 15, vy = 1.5, spread = 1.2},
 		weapon = "pb_rubber:dawn_fists",
 		skill = "Rising Sun Burst", skill_desc = "erupt upward in a burst of dawn fire (press E)",
 		skill_cd = 18,
 	},
 }
 local FORM_ORDER = {"normal", "balloon", "fleet", "ironhide", "titan", "coil", "dawn"}
+
+function pb_rubber.form_def(k)
+	return FORMS[k]
+end
 
 -- ---------- helpers ----------
 local function add_vel(player, v)
@@ -142,11 +158,187 @@ local function current_form(player)
 	return f
 end
 
+-- ---------- form auras (particles) ----------
+local function spawn_aura_at(pos, a, scale)
+	if not a or not pos then return end
+	scale = scale or 1
+	local sp = (a.spread or 0.7) * scale
+	local sz = a.size or 2
+	minetest.add_particlespawner({
+		amount = a.amount or 4,
+		time = 0.9,
+		minpos = {x = pos.x - sp, y = pos.y + 0.15, z = pos.z - sp},
+		maxpos = {x = pos.x + sp, y = pos.y + 1.75 * scale, z = pos.z + sp},
+		minvel = {x = -0.25, y = a.vy or 0.6, z = -0.25},
+		maxvel = {x = 0.25, y = (a.vy or 0.6) + 0.7, z = 0.25},
+		minacc = {x = 0, y = 0.15, z = 0},
+		maxacc = {x = 0, y = 0.45, z = 0},
+		minexptime = 0.5,
+		maxexptime = 1.2,
+		minsize = sz * 0.5,
+		maxsize = sz,
+		collisiondetection = false,
+		texture = a.tex or "pb_aura_white.png",
+		glow = a.glow or 8,
+	})
+end
+
+local aura_timer = {}
+minetest.register_globalstep(function(dtime)
+	for _, player in ipairs(minetest.get_connected_players()) do
+		local name = player:get_player_name()
+		local m = player:get_meta()
+		if m:get_int("pb_rubber") == 1 then
+			aura_timer[name] = (aura_timer[name] or 0) + dtime
+			if aura_timer[name] > 0.3 then
+				aura_timer[name] = 0
+				local f = FORMS[current_form(player)]
+				if f and f.aura then
+					spawn_aura_at(player:get_pos(), f.aura, f.size or 1)
+				end
+			end
+		end
+	end
+end)
+
+-- ---------- per-form 3D props (giant fist, armoured arms) ----------
+-- The player keeps the standard animated b3d model; these blocky props ride
+-- along with it (and with the photo statues) to give each form its silhouette.
+local PROPS = {
+	titan = {
+		{tex = "titan", side = 1, up = 0.78, fwd = 0.34, size = {x = 0.62, y = 0.95, z = 0.62}},
+	},
+	ironhide = {
+		{tex = "iron", side = 1, up = 0.92, fwd = 0.16, size = {x = 0.44, y = 0.96, z = 0.44}},
+		{tex = "iron", side = -1, up = 0.92, fwd = 0.16, size = {x = 0.44, y = 0.96, z = 0.44}},
+		-- white cloud collar: puffs sitting on the outer shoulders
+		{tex = "cloud", side = 1.00, fwd = 0.26, up = 1.16, size = {x = 0.44, y = 0.34, z = 0.44}},
+		{tex = "cloud", side = -1.00, fwd = 0.26, up = 1.16, size = {x = 0.44, y = 0.34, z = 0.44}},
+		{tex = "cloud", side = 1.16, fwd = 0.00, up = 1.20, size = {x = 0.40, y = 0.32, z = 0.40}},
+		{tex = "cloud", side = -1.16, fwd = 0.00, up = 1.20, size = {x = 0.40, y = 0.32, z = 0.40}},
+		{tex = "cloud", side = 0.92, fwd = -0.24, up = 1.22, size = {x = 0.38, y = 0.30, z = 0.38}},
+		{tex = "cloud", side = -0.92, fwd = -0.24, up = 1.22, size = {x = 0.38, y = 0.30, z = 0.38}},
+	},
+}
+
+local PROP_TEX = {
+	titan = {"pb_fist_titan_top.png", "pb_fist_titan.png", "pb_fist_titan.png",
+		"pb_fist_titan.png", "pb_fist_titan.png", "pb_fist_titan.png"},
+	iron = "pb_fist_iron.png",
+	cloud = "pb_cloud.png",
+}
+
+-- Calibrated against the engine: the player model faces (-sin yaw, cos yaw),
+-- so right is (cos yaw, sin yaw).
+local function prop_world_pos(pos, yaw, size, prop)
+	local fx, fz = -math.sin(yaw), math.cos(yaw)
+	local rx, rz = fz, -fx
+	local side = (0.30 + prop.size.x * 0.5) * size
+	local fwd = prop.fwd * size
+	return {
+		x = pos.x + fx * fwd + rx * prop.side * side,
+		y = pos.y + prop.up * size,
+		z = pos.z + fz * fwd + rz * prop.side * side,
+	}
+end
+pb_rubber.prop_world_pos = prop_world_pos
+
+minetest.register_entity("pb_rubber:arm_aug", {
+	initial_properties = {
+		visual = "cube",
+		textures = {"pb_fist_titan.png", "pb_fist_titan.png", "pb_fist_titan.png",
+			"pb_fist_titan.png", "pb_fist_titan.png", "pb_fist_titan.png"},
+		visual_size = {x = 0.62, y = 1.05, z = 0.62},
+		physical = false,
+		pointable = false,
+		collide_with_objects = false,
+		glow = 4,
+	},
+	on_activate = function(self, staticdata)
+		local tex = PROP_TEX[staticdata or ""] or PROP_TEX.titan
+		if type(tex) == "table" then
+			self.object:set_properties({textures = tex})
+		else
+			self.object:set_properties({textures = {tex, tex, tex, tex, tex, tex}})
+		end
+	end,
+})
+
+-- spawn the prop set for one form at a position/yaw (used by statues)
+function pb_rubber.spawn_props(pos, yaw, key, size)
+	local list = PROPS[key]
+	if not list then return {} end
+	size = size or 1
+	local out = {}
+	for _, prop in ipairs(list) do
+		local obj = minetest.add_entity(prop_world_pos(pos, yaw, size, prop), "pb_rubber:arm_aug", prop.tex)
+		if obj then
+			obj:set_properties({visual_size = {
+				x = prop.size.x * size, y = prop.size.y * size, z = prop.size.z * size}})
+			obj:set_yaw(yaw)
+			table.insert(out, obj)
+		end
+	end
+	return out
+end
+
+-- props that follow a player
+local player_props = {}
+local function set_props(player, key)
+	local name = player:get_player_name()
+	local cur = player_props[name]
+	if cur then
+		for _, obj in ipairs(cur) do pcall(function() obj:remove() end) end
+		player_props[name] = nil
+	end
+	local list = PROPS[key]
+	if not list then return end
+	local f = FORMS[current_form(player)]
+	local size = (f and f.size) or 1
+	local yaw = player:get_look_horizontal()
+	local pos = player:get_pos()
+	local objs = {}
+	for _, prop in ipairs(list) do
+		local obj = minetest.add_entity(pos, "pb_rubber:arm_aug", prop.tex)
+		if obj then
+			obj:set_properties({visual_size = {
+				x = prop.size.x * size, y = prop.size.y * size, z = prop.size.z * size}})
+			table.insert(objs, {obj = obj, prop = prop})
+		end
+	end
+	player_props[name] = objs
+end
+
+minetest.register_globalstep(function(dtime)
+	for name, objs in pairs(player_props) do
+		local player = minetest.get_player_by_name(name)
+		local pos, yaw
+		if player then
+			local ok
+			ok, pos = pcall(function() return player:get_pos() end)
+			if not ok then pos = nil end
+		end
+		if player and pos then
+			yaw = player:get_look_horizontal()
+			local f = FORMS[current_form(player)]
+			local size = (f and f.size) or 1
+			for _, entry in ipairs(objs) do
+				entry.obj:set_pos(prop_world_pos(pos, yaw, size, entry.prop))
+				entry.obj:set_yaw(yaw)
+			end
+		else
+			for _, entry in ipairs(objs) do pcall(function() entry.obj:remove() end) end
+			player_props[name] = nil
+		end
+	end
+end)
+
 local function apply_form(player)
 	local meta = player:get_meta()
 	if meta:get_int("pb_rubber") ~= 1 then
 		player:set_physics_override({speed = 1, jump = 1, gravity = 1})
 		player:set_properties({visual_size = {x = 1, y = 1}, glow = 0})
+		set_props(player, nil)
 		if mcl_player and mcl_player.player_set_skin then
 			pcall(mcl_player.player_set_skin, player, "character.png")
 		end
@@ -158,9 +350,10 @@ local function apply_form(player)
 	if meta:get_int("pb_god") == 1 then armor = 0 end
 	player:set_armor_groups({fleshy = armor})
 	player:set_properties({
-		visual_size = {x = f.size or 1, y = f.size or 1},
+		visual_size = {x = f.sizex or f.size or 1, y = f.sizey or f.size or 1},
 		glow = f.glow or 0,
 	})
+	set_props(player, f.arm)
 	if mcl_player and mcl_player.player_set_skin and f.skin then
 		pcall(mcl_player.player_set_skin, player, f.skin)
 	end
@@ -510,10 +703,20 @@ minetest.register_entity("pb_rubber:form_statue", {
 			textures = {f.skin or "character.png"},
 			nametag = f.title,
 			nametag_color = f.tag or "#ffffff",
-			visual_size = {x = f.size or 1, y = f.size or 1},
+			visual_size = {x = f.sizex or f.size or 1, y = f.sizey or f.size or 1},
 			glow = f.glow or 0,
 		})
 		self.object:set_animation({x = 0, y = 79}, 30, 0)
+		if f.aura then
+			local obj = self.object
+			local function tick()
+				local ok, pos = pcall(function() return obj:get_pos() end)
+				if not ok or not pos then return end
+				spawn_aura_at(pos, f.aura, f.size or 1)
+				minetest.after(0.35, tick)
+			end
+			minetest.after(0.2, tick)
+		end
 	end,
 	get_staticdata = function(self)
 		return minetest.serialize({form = self._form})
@@ -533,15 +736,28 @@ minetest.register_chatcommand("formlineup", {
 		if not player then return false end
 		local pos = player:get_pos()
 		local dir = player:get_look_dir()
-		local yaw = player:get_look_yaw()
-		local side = {x = -dir.z, y = 0, z = dir.x}
-		local center = vector.add(pos, vector.multiply(dir, 6))
+		local yaw
+		if player.get_look_horizontal then
+			yaw = player:get_look_horizontal()
+		else
+			yaw = player:get_look_yaw() - math.pi / 2
+		end
+		local face_yaw = yaw + math.pi
+		local fx, fz = dir.x, dir.z
+		local side = {x = -fz, y = 0, z = fx}
+		local center = {x = pos.x + fx * 9, y = pos.y, z = pos.z + fz * 9}
 		for i, k in ipairs(FORM_ORDER) do
-			local off = (i - (#FORM_ORDER + 1) / 2) * 2
-			local p = vector.add(center, {x = side.x * off, y = 0, z = side.z * off})
+			local off = (i - (#FORM_ORDER + 1) / 2) * 2.6
+			local p = {x = center.x + side.x * off, y = center.y, z = center.z + side.z * off}
 			local obj = minetest.add_entity({x = p.x, y = p.y + 0.5, z = p.z},
 				"pb_rubber:form_statue", minetest.serialize({form = k}))
-			if obj then obj:set_yaw(yaw + math.pi) end
+			if obj then
+				obj:set_yaw(face_yaw)
+				local f = FORMS[k]
+				if f and f.arm then
+					pb_rubber.spawn_props({x = p.x, y = p.y + 0.5, z = p.z}, face_yaw, f.arm, f.size or 1)
+				end
+			end
 		end
 		minetest.chat_send_player(name, S("The crew poses for a portrait! (punch statues to remove)"))
 		return true
