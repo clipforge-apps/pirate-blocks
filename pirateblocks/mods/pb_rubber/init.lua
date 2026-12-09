@@ -1223,7 +1223,7 @@ minetest.register_globalstep(function(dtime)
 		if down and not aux_held[nm] then
 			-- one control, one job: no form active means aux1 applies the
 			-- selected form item, an active form means aux1 fires its skill
-			if player:get_meta():get_int("pb_rubber") == 1 then
+			if current_form(player) ~= "normal" then
 				use_skill(player)
 			else
 				local inv = player:get_inventory()
