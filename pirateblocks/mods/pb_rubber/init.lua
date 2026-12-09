@@ -902,6 +902,7 @@ minetest.register_craftitem("pb_rubber:form_switch", {
 
 -- ---------- active skills (press E / aux1) ----------
 local cooldowns = {}
+local cd_notice = {}
 
 local function use_skill(player)
 	local meta = player:get_meta()
@@ -913,8 +914,15 @@ local function use_skill(player)
 	local now = minetest.get_us_time()
 	if cooldowns[name] and cooldowns[name] > now then
 		local left = math.ceil((cooldowns[name] - now) / 1000000)
-		minetest.chat_send_player(name, minetest.colorize("#aaaaaa",
-			S("@1 ready in @2s", f.skill, left)))
+		-- one reminder per second at most, so a held or repeated press cannot
+		-- flood the chat with the same line
+		cd_notice[name] = cd_notice[name] or {}
+		local last = cd_notice[name][f.skill] or 0
+		if now - last > 900000 then
+			cd_notice[name][f.skill] = now
+			minetest.chat_send_player(name, minetest.colorize("#aaaaaa",
+				S("@1 ready in @2s", f.skill, left)))
+		end
 		return
 	end
 	cooldowns[name] = now + f.skill_cd * 1000000
@@ -1201,11 +1209,16 @@ end)
 -- Also polls the aux1 (E) key for form skills, and keeps the form aura glowing.
 local timer = 0
 local aura_timer = 0
+-- aux1 is a held control: act only on the press, never on every server step
+local aux_held = {}
 minetest.register_globalstep(function(dtime)
 	for _, player in ipairs(minetest.get_connected_players()) do
-		if player:get_player_control().aux1 then
+		local nm = player:get_player_name()
+		local down = player:get_player_control().aux1 and true or false
+		if down and not aux_held[nm] then
 			use_skill(player)
 		end
+		aux_held[nm] = down
 	end
 	aura_timer = aura_timer + dtime
 	if aura_timer >= 0.9 then
