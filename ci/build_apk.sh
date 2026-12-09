@@ -61,8 +61,8 @@ patch("src/client/game.cpp", "\t} else if (wasKeyDown(KeyType::INVENTORY)) {",
 print("form button patch done")
 PYEOF
 # button icon: copy our own art into the engine texture pack so the button renders
-cp pirateblocks/mods/pb_rubber/textures/pb_icon_cloud.png textures/base/pack/form_btn.png
-test -f textures/base/pack/form_btn.png || { echo "form button texture missing"; exit 1; }
+cp "$GITHUB_WORKSPACE/pirateblocks/mods/pb_rubber/textures/pb_icon_cloud.png" "$GITHUB_WORKSPACE/luanti/textures/base/pack/form_btn.png"
+test -f "$GITHUB_WORKSPACE/luanti/textures/base/pack/form_btn.png" || { echo "form button texture missing"; exit 1; }
 grep -q 'pb_form_id' src/gui/touchscreenlayout.h || { echo "form button id patch failed"; exit 1; }
 cd "$GITHUB_WORKSPACE"
 
