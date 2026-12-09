@@ -1,5 +1,5 @@
 #!/bin/bash
-# Pirate Blocks v7.2 - CI APK build for GitHub Actions (ubuntu-latest)
+# Pirate Blocks v7.3 - CI APK build for GitHub Actions (ubuntu-latest)
 set -e
 cd "$GITHUB_WORKSPACE"
 
@@ -91,9 +91,9 @@ PYEOF
 ./gradlew app:assembleDebug --no-daemon --console=plain
 
 APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
-cp "$APK" "$GITHUB_WORKSPACE/PirateBlocks-v7.2.apk"
-echo "apk_size=$(stat -c%s "$GITHUB_WORKSPACE/PirateBlocks-v7.2.apk")" >> "$GITHUB_OUTPUT"
-sha256sum "$GITHUB_WORKSPACE/PirateBlocks-v7.2.apk" | tee "$GITHUB_WORKSPACE/PirateBlocks-v7.2.apk.sha256"
+cp "$APK" "$GITHUB_WORKSPACE/PirateBlocks-v7.3.apk"
+echo "apk_size=$(stat -c%s "$GITHUB_WORKSPACE/PirateBlocks-v7.3.apk")" >> "$GITHUB_OUTPUT"
+sha256sum "$GITHUB_WORKSPACE/PirateBlocks-v7.3.apk" | tee "$GITHUB_WORKSPACE/PirateBlocks-v7.3.apk.sha256"
 
 # --- source zip (game dir + android local changes doc) ---
 cd "$GITHUB_WORKSPACE"
@@ -105,5 +105,5 @@ cat > ANDROID-LOCAL-CHANGES.md <<'EOF'
 - app icon replaced with Pirate Blocks original art
 Build: JDK 17, Android SDK platform 34, NDK 30.0.16248370, ./gradlew app:assembleDebug
 EOF
-zip -qr pirate-blocks-v7.2-source.zip luanti/games/pirateblocks ANDROID-LOCAL-CHANGES.md
+zip -qr pirate-blocks-v7.3-source.zip luanti/games/pirateblocks ANDROID-LOCAL-CHANGES.md
 echo DONE
