@@ -1217,19 +1217,21 @@ minetest.register_globalstep(function(dtime)
 				if f.skin and mcl_player and mcl_player.player_set_skin then
 					pcall(mcl_player.player_set_skin, player, f.skin)
 				end
-				if f.aura then
+				if f.aura and f.aura.tex then
 					local pos = player:get_pos()
+					local aura = f.aura
+					local asize = aura.size or 2
 					minetest.add_particlespawner({
-						amount = 6, time = 1.0,
+						amount = aura.amount or 6, time = 1.0,
 						minpos = {x = pos.x - 0.4, y = pos.y + 0.1, z = pos.z - 0.4},
 						maxpos = {x = pos.x + 0.4, y = pos.y + 1.8, z = pos.z + 0.4},
-						minvel = {x = 0, y = 0.8, z = 0}, maxvel = {x = 0, y = 1.6, z = 0},
+						minvel = {x = 0, y = aura.vy or 0.8, z = 0}, maxvel = {x = 0, y = (aura.vy or 0.8) * 2, z = 0},
 						minacc = {x = 0, y = 0.5, z = 0}, maxacc = {x = 0, y = 0.5, z = 0},
 						minexptime = 0.6, maxexptime = 1.2,
-						minsize = 1.5, maxsize = 3,
+						minsize = asize * 0.75, maxsize = asize * 1.5,
 						collisiondetection = false,
-						texture = f.aura,
-						glow = 8,
+						texture = aura.tex,
+						glow = aura.glow or 8,
 					})
 				end
 			end
