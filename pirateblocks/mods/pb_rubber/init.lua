@@ -11,7 +11,7 @@ local FORMS = {
 		title = "Deckhand Form",
 		desc = "Your natural rubber body. Balanced and tough.",
 		speed = 1, jump = 1, gravity = 1, armor = 60,
-		skin = "pb_skin_deckhand.png", tag = "#e8e8e8", size = 1.0, glow = 0,
+		skin = "pb_skin_deckhand.png", tag = "#e8e8e8", size = 1.0, glow = 0, arm = "deckhand",
 		aura = {tex = "pb_aura_white.png", amount = 3, size = 2.0, glow = 5, vy = 0.5, spread = 0.6},
 		skill = "Rubber Snap", skill_desc = "snap forward in a blink (press E)",
 		skill_cd = 4,
@@ -21,7 +21,7 @@ local FORMS = {
 		desc = "Inflated like a balloon: huge bouncy jumps, slow gentle falls.",
 		speed = 0.9, jump = 1.6, gravity = 0.35, armor = 60,
 		size = 1.35, sizex = 1.45, sizey = 1.3, glow = 3,
-		skin = "pb_skin_balloon.png", tag = "#9fdcff",
+		skin = "pb_skin_balloon.png", tag = "#9fdcff", arm = "balloon",
 		aura = {tex = "pb_aura_bubble.png", amount = 5, size = 3.4, glow = 8, vy = 0.7, spread = 1.0},
 		skill = "Cannonball", skill_desc = "launch yourself sky-high (press E)",
 		skill_cd = 8,
@@ -29,7 +29,7 @@ local FORMS = {
 	fleet = {
 		title = "Fleet Form",
 		desc = "Blood pumping hot: blistering speed and a vanishing dash.",
-		speed = 1.65, jump = 1.15, gravity = 1, armor = 80, size = 0.95, glow = 8,
+		speed = 1.65, jump = 1.15, gravity = 1, armor = 80, size = 0.95, glow = 8, arm = "fleet",
 		skin = "pb_skin_fleet.png", tag = "#ff5a4a",
 		aura = {tex = "pb_aura_red.png", amount = 7, size = 3.0, glow = 13, vy = 1.8, spread = 0.7},
 		weapon = "pb_rubber:jet_fists",
@@ -39,7 +39,7 @@ local FORMS = {
 	ironhide = {
 		title = "Ironhide Form",
 		desc = "Rubber hardened like armor plate: crushing fists, heavy guard.",
-		speed = 0.85, jump = 0.95, gravity = 1, armor = 25,
+		speed = 0.85, jump = 0.95, gravity = 1, armor = 95,
 		size = 1.18, sizex = 1.28, sizey = 1.15, glow = 5, arm = "ironhide",
 		skin = "pb_skin_ironhide.png", tag = "#b8c2d4",
 		aura = {tex = "pb_aura_iron.png", amount = 6, size = 2.6, glow = 10, vy = 0.8, spread = 1.1},
@@ -62,7 +62,7 @@ local FORMS = {
 		title = "Coil Form",
 		desc = "Serpent style: whip-fast, long-reach strikes and a viper dash.",
 		speed = 1.35, jump = 1.2, gravity = 0.9, armor = 70,
-		size = 1.1, sizex = 0.95, sizey = 1.12, glow = 7,
+		size = 1.1, sizex = 0.95, sizey = 1.12, glow = 7, arm = "coil",
 		skin = "pb_skin_coil.png", tag = "#78f090",
 		aura = {tex = "pb_aura_violet.png", amount = 6, size = 2.8, glow = 12, vy = 1.0, spread = 0.9},
 		weapon = "pb_rubber:coil_lash",
@@ -73,7 +73,7 @@ local FORMS = {
 		title = "Dawn Form",
 		desc = "Sun-awakened rubber: glowing, swift and mighty. The Pirate King's peak.",
 		speed = 1.45, jump = 1.45, gravity = 0.9, armor = 30,
-		size = 1.45, sizex = 1.35, sizey = 1.45, glow = 15,
+		size = 1.45, sizex = 1.35, sizey = 1.45, glow = 15, arm = "dawn",
 		skin = "pb_skin_dawn.png", tag = "#ffe27a",
 		aura = {tex = "pb_aura_dawn.png", amount = 12, size = 3.8, glow = 15, vy = 1.5, spread = 1.2},
 		weapon = "pb_rubber:dawn_fists",
@@ -149,6 +149,11 @@ end
 
 function pb_rubber.unlock_all(player, silent)
 	for _, k in ipairs(FORM_ORDER) do pb_rubber.unlock_form(player, k, silent) end
+	if pb_rubber.refresh_form_items then
+		minetest.after(0.5, function()
+			if player and player:is_player() then pb_rubber.refresh_form_items(player) end
+		end)
+	end
 end
 
 local function current_form(player)
@@ -204,28 +209,237 @@ end)
 -- ---------- per-form 3D props (giant fist, armoured arms) ----------
 -- The player keeps the standard animated b3d model; these blocky props ride
 -- along with it (and with the photo statues) to give each form its silhouette.
-local PROPS = {
-	titan = {
-		{tex = "titan", side = 1, up = 0.78, fwd = 0.34, size = {x = 0.62, y = 0.95, z = 0.62}},
-	},
-	ironhide = {
-		{tex = "iron", side = 1, up = 0.92, fwd = 0.16, size = {x = 0.44, y = 0.96, z = 0.44}},
-		{tex = "iron", side = -1, up = 0.92, fwd = 0.16, size = {x = 0.44, y = 0.96, z = 0.44}},
-		-- white cloud collar: puffs sitting on the outer shoulders
-		{tex = "cloud", side = 1.00, fwd = 0.26, up = 1.16, size = {x = 0.44, y = 0.34, z = 0.44}},
-		{tex = "cloud", side = -1.00, fwd = 0.26, up = 1.16, size = {x = 0.44, y = 0.34, z = 0.44}},
-		{tex = "cloud", side = 1.16, fwd = 0.00, up = 1.20, size = {x = 0.40, y = 0.32, z = 0.40}},
-		{tex = "cloud", side = -1.16, fwd = 0.00, up = 1.20, size = {x = 0.40, y = 0.32, z = 0.40}},
-		{tex = "cloud", side = 0.92, fwd = -0.24, up = 1.22, size = {x = 0.38, y = 0.30, z = 0.38}},
-		{tex = "cloud", side = -0.92, fwd = -0.24, up = 1.22, size = {x = 0.38, y = 0.30, z = 0.38}},
-	},
+-- prop boxes are placed in world units (blocks) relative to the model centre
+local SIDE = 0.5
+local function box(tex, sx, sy, sz, wx, wy, wz)
+	return {tex = tex, side = wx / SIDE, fwd = wz, up = wy,
+		size = {x = sx, y = sy, z = sz}}
+end
+
+-- a ring of puffs: fluffy collar / cloud hair
+local CLOUD_TEX = {"cloud", "cloud_b", "cloud_c", "cloud_b"}
+
+local function ring(tex, n, r, up, s, jit, a0)
+	local out = {}
+	a0 = a0 or 0
+	for i = 1, n do
+		local a = a0 + (i - 1) / n * math.pi * 2
+		local t = tex
+		if tex == "cloud" then t = CLOUD_TEX[(i - 1) % #CLOUD_TEX + 1] end
+		local k = 0.82 + 0.28 * ((i * 37) % 7) / 7
+		out[#out + 1] = box(t, s * k, s * 0.8 * k, s * k,
+			math.sin(a) * r, up + (jit or 0) * math.sin(i * 1.9),
+			math.cos(a) * r)
+	end
+	return out
+end
+
+local function mirror(list)
+	local out = {}
+	for _, b in ipairs(list) do
+		out[#out + 1] = b
+		local m = {tex = b.tex, side = -b.side, fwd = b.fwd, up = b.up,
+			size = {x = b.size.x, y = b.size.y, z = b.size.z}}
+		out[#out + 1] = m
+	end
+	return out
+end
+
+local PROPS = {}
+
+PROPS.deckhand = {
+	box("hat", 0.86, 0.06, 0.86, 0, 1.60, 0.02),
+	box("hat", 0.42, 0.18, 0.42, 0, 1.70, 0.02),
 }
 
+-- blue bounce form: soft white cloth collar at the shoulders
+PROPS.balloon = ring("collar", 10, 0.40, 0.98, 0.24, 0.03)
+
+-- giant fist form: big fist held out to the side, four fingers, thumb,
+-- shoulder pads so the silhouette reads wide
+do
+	local t = {
+		box("titan", 0.34, 0.34, 0.34, 0.52, 0.90, 0.06),
+		box("titan", 0.52, 0.50, 0.48, 0.72, 1.06, 0.18),
+		box("titan", 0.16, 0.24, 0.20, 0.50, 0.76, 0.22),
+		box("titan", 0.34, 0.24, 0.34, 0.32, 1.26, 0.02),
+		box("titan", 0.34, 0.24, 0.34, -0.32, 1.26, 0.02),
+	}
+	local fy = {1.22, 1.26, 1.26, 1.22}
+	for i = 1, 4 do
+		t[#t + 1] = box("titan", 0.12, 0.18, 0.28, 0.50 + (i - 1) * 0.14,
+			fy[i], 0.38)
+	end
+	PROPS.titan = t
+end
+
+-- one per-limb body: boxes that enclose the player mesh so the form is built
+-- from real cuboids instead of a reskinned humanoid
+local function body(p, sx, sy)
+	sx = sx or 1
+	sy = sy or 1
+	local function b(tex, w, h, d, x, y, z)
+		return box(tex, w * sx, h * sy, d * sx, x * sx, y * sy, z * sx)
+	end
+	return {
+		-- legs
+		b(p.pants, 0.34, 0.48, 0.34, 0.16, 0.56, 0.00),
+		b(p.pants, 0.34, 0.48, 0.34, -0.16, 0.56, 0.00),
+		b(p.skin, 0.30, 0.42, 0.30, 0.16, 0.22, 0.00),
+		b(p.skin, 0.30, 0.42, 0.30, -0.16, 0.22, 0.00),
+		b(p.boot, 0.34, 0.16, 0.40, 0.16, 0.05, 0.02),
+		b(p.boot, 0.34, 0.16, 0.40, -0.16, 0.05, 0.02),
+		-- torso
+		b(p.cloth, 0.64, 0.66, 0.38, 0.00, 1.18, 0.00),
+		b(p.chest, 0.36, 0.40, 0.03, 0.00, 1.26, 0.20),
+		b(p.trim, 0.68, 0.12, 0.40, 0.00, 1.52, 0.00),
+		-- head
+		b(p.skin, 0.50, 0.50, 0.48, 0.00, 1.82, 0.00),
+		b(p.face, 0.40, 0.32, 0.02, 0.00, 1.82, 0.25),
+		-- hair
+		b(p.hair, 0.58, 0.20, 0.54, 0.00, 2.08, -0.02),
+		b(p.hair, 0.18, 0.24, 0.18, 0.17, 2.18, 0.00),
+		b(p.hair, 0.18, 0.24, 0.18, -0.17, 2.18, 0.00),
+		b(p.hair, 0.50, 0.12, 0.12, 0.00, 1.98, 0.26),
+		b(p.hair, 0.54, 0.28, 0.14, 0.00, 1.94, -0.26),
+		-- arms
+		b(p.metal, 0.32, 0.26, 0.34, 0.46, 1.50, 0.00),
+		b(p.metal, 0.32, 0.26, 0.34, -0.46, 1.50, 0.00),
+		b(p.skin, 0.32, 0.42, 0.32, 0.48, 1.20, 0.00),
+		b(p.skin, 0.32, 0.42, 0.32, -0.48, 1.20, 0.00),
+		b(p.skin, 0.34, 0.38, 0.34, 0.50, 0.86, 0.00),
+		b(p.skin, 0.34, 0.38, 0.34, -0.50, 0.86, 0.00),
+	}
+end
+pb_rubber_body = body
+
+-- per-form part textures generated from the spec palettes
+local function pal(f)
+	return {
+		skin = "pb_b_" .. f .. "_skin.png", hair = "pb_b_" .. f .. "_hair.png",
+		cloth = "pb_b_" .. f .. "_cloth.png", pants = "pb_b_" .. f .. "_pants.png",
+		boot = "pb_b_" .. f .. "_boot.png", metal = "pb_b_" .. f .. "_metal.png",
+		trim = "pb_b_" .. f .. "_trim.png",
+		face = "pb_b_" .. f .. "_face.png",
+		chest = "pb_b_" .. f .. "_chest.png",
+	}
+end
+
+pb_rubber.box_forms = {}
+local function add_body(key, sx, sy)
+	pb_rubber.box_forms[key] = true
+	local list = PROPS[key] or {}
+	local b = body(pal(key), sx, sy)
+	for i = #b, 1, -1 do table.insert(list, 1, b[i]) end
+	PROPS[key] = list
+end
+
+
+
+-- spiky hair for the dark-haired power forms
+local function hair()
+	return {
+		box("hair", 0.28, 0.30, 0.28, 0.00, 1.82, 0.00),
+		box("hair", 0.20, 0.24, 0.20, 0.18, 1.74, -0.02),
+		box("hair", 0.20, 0.24, 0.20, -0.18, 1.74, -0.02),
+		box("hair", 0.18, 0.20, 0.18, 0.10, 1.66, -0.20),
+		box("hair", 0.18, 0.20, 0.18, -0.10, 1.66, -0.20),
+		box("hair", 0.36, 0.12, 0.14, 0.00, 1.62, 0.22),
+	}
+end
+
+-- armoured form: three-segment plated arms, fluffy collar, wrist clouds
+do
+	local arm = {
+		box("plate", 0.38, 0.30, 0.38, 0.40, 1.22, 0.06),
+		box("iron", 0.34, 0.40, 0.34, 0.46, 0.94, 0.10),
+		box("iron", 0.40, 0.34, 0.40, 0.50, 0.62, 0.10),
+		box("iron", 0.32, 0.24, 0.32, 0.50, 0.42, 0.12),
+	}
+	local list = mirror(arm)
+	-- 11 puffs, irregular: three at the back of the neck, two per side,
+	-- two over the shoulders, one on top
+	local puffs = {
+		{0.00, 1.50, -0.28, 0.42}, {0.24, 1.50, -0.24, 0.36},
+		{-0.24, 1.50, -0.24, 0.36}, {0.40, 1.46, 0.02, 0.40},
+		{-0.40, 1.46, 0.02, 0.40}, {0.40, 1.40, 0.22, 0.32},
+		{-0.40, 1.40, 0.22, 0.32}, {0.22, 1.46, 0.30, 0.30},
+		{-0.22, 1.46, 0.30, 0.30}, {0.00, 1.48, 0.34, 0.34},
+		{0.00, 1.62, -0.06, 0.28},
+	}
+	for _, q in ipairs(puffs) do
+		list[#list + 1] = box("cloud", q[4], q[4] * 0.82, q[4], q[1], q[2], q[3])
+	end
+	list[#list + 1] = box("cloud", 0.30, 0.24, 0.30, 0.50, 0.42, 0.12)
+	list[#list + 1] = box("cloud", 0.30, 0.24, 0.30, -0.50, 0.42, 0.12)
+	for _, h in ipairs(hair()) do list[#list + 1] = h end
+	PROPS.ironhide = list
+end
+
+-- green coil form: collar, shoulder plates, spiky hair
+do
+	local list = ring("cloud", 12, 0.44, 1.30, 0.21, 0.05)
+	list[#list + 1] = box("plate", 0.34, 0.26, 0.34, 0.40, 1.10, 0.06)
+	list[#list + 1] = box("plate", 0.34, 0.26, 0.34, -0.40, 1.10, 0.06)
+	for _, h in ipairs(hair()) do list[#list + 1] = h end
+	PROPS.coil = list
+end
+
+-- fleet and titan keep the spiky hair too
+do
+	local list = hair()
+	list[#list + 1] = box("plate", 0.32, 0.24, 0.32, 0.34, 1.22, 0.04)
+	list[#list + 1] = box("plate", 0.32, 0.24, 0.32, -0.34, 1.22, 0.04)
+	PROPS.fleet = list
+end
+
+-- final form: cloud hair built from eight puffs plus upward spikes
+do
+	local list = {
+		box("cloud", 0.40, 0.34, 0.40, 0.00, 1.90, -0.04),
+		box("cloud", 0.34, 0.28, 0.34, 0.24, 1.86, -0.02),
+		box("cloud", 0.34, 0.28, 0.34, -0.24, 1.86, -0.02),
+		box("cloud", 0.30, 0.24, 0.30, 0.30, 1.78, 0.10),
+		box("cloud", 0.30, 0.24, 0.30, -0.30, 1.78, 0.10),
+		box("cloud", 0.34, 0.28, 0.34, 0.00, 1.80, -0.26),
+		box("cloud", 0.28, 0.22, 0.28, 0.20, 1.72, -0.24),
+		box("cloud", 0.28, 0.22, 0.28, -0.20, 1.72, -0.24),
+		box("cloud", 0.24, 0.24, 0.24, 0.00, 2.10, 0.00),
+		box("cloud", 0.20, 0.20, 0.20, 0.14, 2.02, -0.06),
+		box("cloud", 0.20, 0.20, 0.20, -0.14, 2.02, -0.06),
+		box("cloud", 0.30, 0.24, 0.30, 0.44, 1.10, 0.06),
+		box("cloud", 0.30, 0.24, 0.30, -0.44, 1.10, 0.06),
+	}
+	PROPS.dawn = list
+end
+
+-- bodies are attached after every prop set exists (order matters)
+for _, spec in ipairs({
+	{"deckhand", 0.95, 0.95}, {"balloon", 1.05, 0.98}, {"fleet", 0.92, 0.95},
+	{"ironhide", 1.12, 1.0}, {"coil", 0.95, 1.02}, {"dawn", 1.02, 1.0},
+}) do
+	add_body(spec[1], spec[2], spec[3])
+end
+
 local PROP_TEX = {
-	titan = {"pb_fist_titan_top.png", "pb_fist_titan.png", "pb_fist_titan.png",
-		"pb_fist_titan.png", "pb_fist_titan.png", "pb_fist_titan.png"},
+	hat = "pb_hat.png",
+	collar = "pb_collar.png",
+	titan = {"pb_fist_titan_top.png", "pb_fist_titan_side.png",
+		"pb_fist_titan_side.png", "pb_fist_titan_side.png",
+		"pb_fist_titan_side.png", "pb_fist_titan.png"},
 	iron = "pb_fist_iron.png",
+	plate = "pb_plate.png",
+	hair = "pb_hair.png",
+	skin = "pb_part_skin.png",
+	phair = "pb_part_hair.png",
+	pvest = "pb_part_vest.png",
+	ppants = "pb_part_pants.png",
+	pboot = "pb_part_boot.png",
+	pmetal = "pb_part_metal.png",
+	ptrim = "pb_part_trim.png",
 	cloud = "pb_cloud.png",
+	cloud_b = "pb_cloud_b.png",
+	cloud_c = "pb_cloud_c.png",
 }
 
 -- Calibrated against the engine: the player model faces (-sin yaw, cos yaw),
@@ -233,7 +447,7 @@ local PROP_TEX = {
 local function prop_world_pos(pos, yaw, size, prop)
 	local fx, fz = -math.sin(yaw), math.cos(yaw)
 	local rx, rz = fz, -fx
-	local side = (0.30 + prop.size.x * 0.5) * size
+	local side = SIDE * size
 	local fwd = prop.fwd * size
 	return {
 		x = pos.x + fx * fwd + rx * prop.side * side,
@@ -255,7 +469,13 @@ minetest.register_entity("pb_rubber:arm_aug", {
 		glow = 4,
 	},
 	on_activate = function(self, staticdata)
-		local tex = PROP_TEX[staticdata or ""] or PROP_TEX.titan
+		local key = staticdata or ""
+		-- a key in PROP_TEX resolves to its texture; anything else is used as a
+		-- raw texture filename (body parts pass their own file names)
+		local tex = PROP_TEX[key]
+		if not tex then
+			if key ~= "" then tex = key else tex = PROP_TEX.titan end
+		end
 		if type(tex) == "table" then
 			self.object:set_properties({textures = tex})
 		else
@@ -372,6 +592,18 @@ end
 local function set_form(player, key)
 	local f = FORMS[key]
 	if not f then return end
+	local nm = player:get_player_name()
+	local rc = pb_rubber.form_recharge and pb_rubber.form_recharge[nm]
+	if key ~= "normal" and rc and rc > minetest.get_us_time() then
+		minetest.chat_send_player(nm, minetest.colorize("#ff9060",
+			S("Recharging, @1s left", math.ceil((rc - minetest.get_us_time()) / 1000000))))
+		return
+	end
+	if pb_rubber.form_end then
+		local dur = pb_rubber.FORM_DURATION or 90
+		pb_rubber.form_end[nm] = (key ~= "normal") and (minetest.get_us_time() + dur * 1000000) or nil
+		if key ~= "normal" then pb_rubber.form_recharge[nm] = nil end
+	end
 	player:get_meta():set_string("pb_form", key)
 	apply_form(player)
 	give_form_weapon(player, f)
@@ -527,11 +759,71 @@ local function switch_form(itemstack, user, pointed_thing)
 	end
 	minetest.chat_send_player(user:get_player_name(), S("No other form unlocked yet. Follow the quests!"))
 end
+-- big touch-friendly form picker (works with the phone's on-screen buttons)
+local function show_form_menu(player)
+	local name = player:get_player_name()
+	local set = unlocked_set(player)
+	local cur = current_form(player)
+	local fs = {"formspec_version[6]", "size[9.5,7.4]",
+		"label[0.5,0.6;Choose your form]"}
+	local i = 0
+	for _, k in ipairs(FORM_ORDER) do
+		local f = FORMS[k]
+		local x = 0.6 + (i % 3) * 3.0
+		local y = 1.2 + math.floor(i / 3) * 1.7
+		local label = f.title
+		if k == cur then
+			label = f.title .. " *"
+		elseif not set[k] then
+			label = "Locked"
+		end
+		fs[#fs + 1] = ("button[%.2f,%.2f;2.8,1.4;form_%s;%s]"):format(x, y, k, label)
+		i = i + 1
+	end
+	fs[#fs + 1] = "button_exit[3.2,6.4;3.0,0.9;close;Close]"
+	minetest.show_formspec(name, "pb_rubber:forms", table.concat(fs))
+end
+
+minetest.register_on_player_receive_fields(function(player, formname, fields)
+	if formname ~= "pb_rubber:forms" then return end
+	for k in pairs(FORMS) do
+		if fields["form_" .. k] then
+			if unlocked_set(player)[k] then
+				set_form(player, k)
+			else
+				minetest.chat_send_player(player:get_player_name(),
+					S("That form is still locked. Follow the quests!"))
+			end
+			return true
+		end
+	end
+	return false
+end)
+
+minetest.register_chatcommand("forms", {
+	description = S("Open the form picker"),
+	func = function(name)
+		local player = minetest.get_player_by_name(name)
+		if player then show_form_menu(player) end
+		return true
+	end,
+})
+
 minetest.register_craftitem("pb_rubber:form_switch", {
 	description = S("Rubber Form") .. "\n" .. minetest.colorize("#aaaaaa", S("Use to switch your rubber form.")),
 	inventory_image = "pb_stretchberry.png",
 	groups = {pb_item = 1},
-	on_use = switch_form,
+	on_use = function(itemstack, user, pointed_thing)
+		if user and user:is_player() then
+			local set = unlocked_set(user)
+			local start = 1
+			for i, k in ipairs(FORM_ORDER) do if k == current_form(user) then start = i end end
+			for off = 1, #FORM_ORDER do
+				local k = FORM_ORDER[(start - 1 + off) % #FORM_ORDER + 1]
+				if set[k] then set_form(user, k) break end
+			end
+		end
+	end,
 	on_secondary_use = switch_form,
 })
 
@@ -699,8 +991,12 @@ minetest.register_entity("pb_rubber:form_statue", {
 		local d = minetest.deserialize(staticdata or "")
 		if d and d.form and FORMS[d.form] then self._form = d.form end
 		local f = FORMS[self._form] or FORMS.normal
+		local tex = f.skin or "character.png"
+		if f.arm and pb_rubber.box_forms and pb_rubber.box_forms[f.arm] then
+			tex = "pb_skin_blank.png"
+		end
 		self.object:set_properties({
-			textures = {f.skin or "character.png"},
+			textures = {tex},
 			nametag = f.title,
 			nametag_color = f.tag or "#ffffff",
 			visual_size = {x = f.sizex or f.size or 1, y = f.sizey or f.size or 1},
@@ -745,9 +1041,9 @@ minetest.register_chatcommand("formlineup", {
 		local face_yaw = yaw + math.pi
 		local fx, fz = dir.x, dir.z
 		local side = {x = -fz, y = 0, z = fx}
-		local center = {x = pos.x + fx * 9, y = pos.y, z = pos.z + fz * 9}
+		local center = {x = pos.x + fx * 5.5, y = pos.y, z = pos.z + fz * 5.5}
 		for i, k in ipairs(FORM_ORDER) do
-			local off = (i - (#FORM_ORDER + 1) / 2) * 2.6
+			local off = (i - (#FORM_ORDER + 1) / 2) * 1.8
 			local p = {x = center.x + side.x * off, y = center.y, z = center.z + side.z * off}
 			local obj = minetest.add_entity({x = p.x, y = p.y + 0.5, z = p.z},
 				"pb_rubber:form_statue", minetest.serialize({form = k}))
@@ -871,3 +1167,200 @@ minetest.register_globalstep(function(dtime)
 end)
 
 minetest.log("action", "[pb_rubber] loaded (six forms, skins, statues)")
+
+-- v7 experiment: per-limb box model rendered as one mesh
+minetest.register_entity("pb_rubber:model_box", {
+	initial_properties = {
+		visual = "mesh",
+		mesh = "pb_model_titan.obj",
+		textures = {"pb_model_titan.png"},
+		physical = false,
+		pointable = false,
+		collide_with_objects = false,
+		glow = 3,
+	},
+})
+
+minetest.register_entity("pb_rubber:test_cube", {
+	initial_properties = {
+		visual = "mesh",
+		mesh = "pb_testcube.obj",
+		textures = {"pb_skin_titan.png"},
+		physical = false, pointable = false, collide_with_objects = false,
+	},
+})
+
+-- One hotbar item per form: the hotbar becomes a row of tappable form icons.
+local function refresh_form_items(player)
+	local inv = player:get_inventory()
+	if not inv then return end
+	local set = unlocked_set(player)
+	local main = inv:get_list("main")
+	for i, st in ipairs(main) do
+		local n = st:get_name()
+		if n:sub(1, 15) == "pb_rubber:form_" and n ~= "pb_rubber:form_switch" then
+			local k = n:sub(16)
+			if not set[k] then inv:set_stack("main", i, ItemStack("")) end
+		end
+	end
+	for _, k in ipairs(FORM_ORDER) do
+		if set[k] and not inv:contains_item("main", "pb_rubber:form_" .. k) then
+			inv:add_item("main", "pb_rubber:form_" .. k)
+		end
+	end
+end
+pb_rubber.refresh_form_items = refresh_form_items
+
+for _, k in ipairs(FORM_ORDER) do
+	local fk = FORMS[k]
+	minetest.register_craftitem("pb_rubber:form_" .. k, {
+		description = fk.title,
+		inventory_image = "pb_ficon_" .. k .. ".png",
+		groups = {pb_item = 1, not_in_creative_inventory = 1},
+		on_use = function(itemstack, user, pointed_thing)
+			if not user or not user:is_player() then return end
+			if unlocked_set(user)[k] then
+				set_form(user, k)
+			else
+				minetest.chat_send_player(player and user:get_player_name() or "",
+					S("That form is still locked. Follow the quests!"))
+			end
+		end,
+	})
+end
+
+minetest.register_on_joinplayer(function(player)
+	minetest.after(2.0, function()
+		if player and player:is_player() then refresh_form_items(player) end
+	end)
+end)
+
+-- ===== always-visible HUD: hearts, meat, cloud timer =====
+pb_rubber.FORM_DURATION = 90
+pb_rubber.FORM_RECHARGE = 20
+pb_rubber.form_end = pb_rubber.form_end or {}
+pb_rubber.form_recharge = pb_rubber.form_recharge or {}
+local pb_hud = {}
+
+local GAP = 25
+
+local function hud_init(player)
+	local name = player:get_player_name()
+	if pb_hud[name] then return pb_hud[name] end
+	local h = {hearts = {}, meat = {}, clouds = {}, last = {}}
+	local function add(tex, x, y)
+		return player:hud_add({type = "image", position = {x = 0.5, y = 1.0},
+			alignment = {x = 0, y = 1}, offset = {x = x, y = y},
+			text = tex, scale = {x = 1, y = 1}, z_index = 60})
+	end
+	h.cloudbg = add("pb_icon_cloudbg.png", -4, -116)
+	for i = 1, 10 do
+		h.hearts[i] = add("pb_icon_heart.png", -GAP * 10 - 6 + (i - 1) * GAP, -88)
+		h.meat[i] = add("pb_icon_meat.png", 6 + (i - 1) * GAP, -88)
+		h.clouds[i] = add("pb_icon_blank.png", -GAP * 5 + (i - 1) * GAP, -118)
+	end
+	h.label = player:hud_add({type = "text", position = {x = 0.5, y = 1.0},
+		alignment = {x = 0, y = 1}, offset = {x = 0, y = -142},
+		number = 0xfff0d0, text = ""})
+	pb_hud[name] = h
+	return h
+end
+
+local function hud_update(player)
+	local name = player:get_player_name()
+	local h = hud_init(player)
+	local now = minetest.get_us_time()
+	local key = current_form(player)
+
+	if key ~= "normal" and pb_rubber.form_end[name] and now > pb_rubber.form_end[name] then
+		pb_rubber.form_end[name] = nil
+		pb_rubber.form_recharge[name] = now + pb_rubber.FORM_RECHARGE * 1000000
+		set_form(player, "normal")
+		minetest.chat_send_player(name, minetest.colorize("#ff9060",
+			S("Your form ran out. Recharging for @1s.", pb_rubber.FORM_RECHARGE)))
+		key = current_form(player)
+	end
+
+	-- hearts: 1 heart = 2 hp
+	local hp = math.max(0, player:get_hp())
+	for i = 1, 10 do
+		local v = hp - (i - 1) * 2
+		local tex = v >= 2 and "pb_icon_heart.png" or (v >= 1 and "pb_icon_heart_half.png" or "pb_icon_heart_empty.png")
+		if h.last["h" .. i] ~= tex then
+			h.last["h" .. i] = tex
+			player:hud_change(h.hearts[i], "text", tex)
+		end
+	end
+
+	-- meat: hunger 0..20
+	local food = 20
+	if mcl_hunger and mcl_hunger.get_hunger then
+		local ok, v = pcall(mcl_hunger.get_hunger, player)
+		if ok and type(v) == "number" then food = v end
+	end
+	for i = 1, 10 do
+		local v = food - (i - 1) * 2
+		local tex = v >= 2 and "pb_icon_meat.png" or (v >= 1 and "pb_icon_meat_half.png" or "pb_icon_meat_empty.png")
+		if h.last["m" .. i] ~= tex then
+			h.last["m" .. i] = tex
+			player:hud_change(h.meat[i], "text", tex)
+		end
+	end
+
+	-- clouds: only while a form is running, one cloud per 10% of the time left
+	local frac, label = nil, FORMS[key].title
+	if key ~= "normal" and pb_rubber.form_end[name] then
+		local left = math.max(0, (pb_rubber.form_end[name] - now) / 1000000)
+		frac = left / pb_rubber.FORM_DURATION
+		label = ("%s   %ds"):format(FORMS[key].title, math.ceil(left))
+	elseif pb_rubber.form_recharge[name] and pb_rubber.form_recharge[name] > now then
+		label = S("Recharging   @1s", math.ceil((pb_rubber.form_recharge[name] - now) / 1000000))
+	end
+	local shown = frac and math.max(1, math.ceil(frac * 10)) or 0
+	for i = 1, 10 do
+		local tex = (i <= shown) and "pb_icon_cloud.png" or "pb_icon_blank.png"
+		if h.last["c" .. i] ~= tex then
+			h.last["c" .. i] = tex
+			player:hud_change(h.clouds[i], "text", tex)
+		end
+	end
+	if h.last.label ~= label then
+		h.last.label = label
+		player:hud_change(h.label, "text", label)
+	end
+end
+
+minetest.register_on_joinplayer(function(player)
+	minetest.after(1.0, function()
+		if player and player:is_player() then hud_update(player) end
+	end)
+end)
+
+minetest.register_globalstep(function(dtime)
+	local t = (pb_rubber._hud_t or 0) + dtime
+	if t < 0.25 then pb_rubber._hud_t = t return end
+	pb_rubber._hud_t = 0
+	for _, player in ipairs(minetest.get_connected_players()) do
+		hud_update(player)
+	end
+end)
+
+pb_rubber.set_form = set_form
+
+minetest.register_chatcommand("form", {
+	params = "<name>",
+	description = S("Switch rubber form (deckhand, balloon, fleet, ironhide, titan, coil, dawn)"),
+	func = function(name, param)
+		local player = minetest.get_player_by_name(name)
+		if not player then return false end
+		local k = param:lower():gsub("%s", "")
+		local map = {deckhand = "normal"}
+		k = map[k] or k
+		if not FORMS[k] then
+			minetest.chat_send_player(name, "forms: " .. table.concat(FORM_ORDER, ", "))
+			return true
+		end
+		set_form(player, k)
+		return true
+	end,
+})

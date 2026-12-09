@@ -1,5 +1,5 @@
 #!/bin/bash
-# Pirate Blocks v6.1 - CI APK build for GitHub Actions (ubuntu-latest)
+# Pirate Blocks v7.0 - CI APK build for GitHub Actions (ubuntu-latest)
 set -e
 cd "$GITHUB_WORKSPACE"
 
@@ -25,6 +25,16 @@ yes | "$SDKM" --licenses > /dev/null 2>&1 || true
 "$SDKM" 'platforms;android-36' 'platforms;android-34' 'build-tools;34.0.0' 'ndk;30.0.16248370'
 printf 'sdk.dir=%s\n' "$ANDROID_HOME" > luanti/android/local.properties
 
+
+# --- engine patches (touch HUD) ---
+cd "$GITHUB_WORKSPACE/luanti"
+sed -i 's|\tN_("Aux1"),|\tN_("Skill"),|' src/gui/touchscreenlayout.cpp
+sed -i 's|\tN_("Overflow menu"),|\tN_("Menu"),|' src/gui/touchscreenlayout.cpp
+sed -i 's|setDefault("touch_interaction_style", "tap");|setDefault("touch_interaction_style", "buttons_crosshair");|' src/defaultsettings.cpp
+grep -q 'N_("Skill")' src/gui/touchscreenlayout.cpp || { echo "touch label patch failed"; exit 1; }
+grep -q 'buttons_crosshair' src/defaultsettings.cpp || { echo "interaction style patch failed"; exit 1; }
+cd "$GITHUB_WORKSPACE"
+
 # --- android patches ---
 cd luanti/android
 sed -i 's|<string name="label">Luanti</string>|<string name="label">Pirate Blocks</string>|' app/src/main/res/values/strings.xml
@@ -39,7 +49,7 @@ if "assetsFolder}/games" not in s:
     game_copy = '''		copy {
 			from "${projRoot}/games" into "${assetsFolder}/games"
 		}
-		file("${assetsFolder}/minetest.conf").text = "default_game = pirateblocks\\n"
+		file("${assetsFolder}/minetest.conf").text = "default_game = pirateblocks\\ntouch_controls = true\\ntouch_interaction_style = buttons_crosshair\\ntouch_layout = {\\"version\\":1,\\"layout\\":{\\"overflow\\":{\\"position_x\\":1,\\"position_y\\":1,\\"offset_x\\":-0.75,\\"offset_y\\":-5.0},\\"jump\\":{\\"position_x\\":1,\\"position_y\\":1,\\"offset_x\\":-1.0,\\"offset_y\\":-0.5},\\"sneak\\":{\\"position_x\\":1,\\"position_y\\":1,\\"offset_x\\":-2.5,\\"offset_y\\":-0.5},\\"dig\\":{\\"position_x\\":1,\\"position_y\\":1,\\"offset_x\\":-1.0,\\"offset_y\\":-2.0},\\"place\\":{\\"position_x\\":1,\\"position_y\\":1,\\"offset_x\\":-2.5,\\"offset_y\\":-2.0},\\"aux1\\":{\\"position_x\\":1,\\"position_y\\":1,\\"offset_x\\":-1.0,\\"offset_y\\":-3.5},\\"drop\\":{\\"position_x\\":1,\\"position_y\\":1,\\"offset_x\\":-2.5,\\"offset_y\\":-3.5}}}\\n"
 		file("${assetsFolder}/.nomedia").text = ""'''
     s = s.replace('''		file("${assetsFolder}/.nomedia").text = ""''', game_copy)
     open(p, "w").write(s)
@@ -50,9 +60,9 @@ PYEOF
 ./gradlew app:assembleDebug --no-daemon --console=plain
 
 APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
-cp "$APK" "$GITHUB_WORKSPACE/PirateBlocks-v6.1.apk"
-echo "apk_size=$(stat -c%s "$GITHUB_WORKSPACE/PirateBlocks-v6.1.apk")" >> "$GITHUB_OUTPUT"
-sha256sum "$GITHUB_WORKSPACE/PirateBlocks-v6.1.apk" | tee "$GITHUB_WORKSPACE/PirateBlocks-v6.1.apk.sha256"
+cp "$APK" "$GITHUB_WORKSPACE/PirateBlocks-v7.0.apk"
+echo "apk_size=$(stat -c%s "$GITHUB_WORKSPACE/PirateBlocks-v7.0.apk")" >> "$GITHUB_OUTPUT"
+sha256sum "$GITHUB_WORKSPACE/PirateBlocks-v7.0.apk" | tee "$GITHUB_WORKSPACE/PirateBlocks-v7.0.apk.sha256"
 
 # --- source zip (game dir + android local changes doc) ---
 cd "$GITHUB_WORKSPACE"
@@ -60,9 +70,9 @@ cat > ANDROID-LOCAL-CHANGES.md <<'EOF'
 # Android local build changes (on top of Luanti tag 5.18.1, unmodified otherwise)
 - applicationId com.clipforge.pirateblocks, label "Pirate Blocks"
 - arm64-v8a-only ABI split, compileSdk/targetSdk 34
-- gradle copy step bundling luanti/games into APK assets + default minetest.conf with default_game = pirateblocks
+- gradle copy step bundling luanti/games into APK assets + default minetest.conf with default_game, touch_controls, buttons_crosshair style and the touch button layout
 - app icon replaced with Pirate Blocks original art
 Build: JDK 17, Android SDK platform 34, NDK 30.0.16248370, ./gradlew app:assembleDebug
 EOF
-zip -qr pirate-blocks-v6.1-source.zip luanti/games/pirateblocks ANDROID-LOCAL-CHANGES.md
+zip -qr pirate-blocks-v7.0-source.zip luanti/games/pirateblocks ANDROID-LOCAL-CHANGES.md
 echo DONE
