@@ -1,5 +1,5 @@
 #!/bin/bash
-# Pirate Blocks v7.0 - CI APK build for GitHub Actions (ubuntu-latest)
+# Pirate Blocks v7.1 - CI APK build for GitHub Actions (ubuntu-latest)
 set -e
 cd "$GITHUB_WORKSPACE"
 
@@ -33,6 +33,37 @@ sed -i 's|\tN_("Overflow menu"),|\tN_("Menu"),|' src/gui/touchscreenlayout.cpp
 sed -i 's|setDefault("touch_interaction_style", "tap");|setDefault("touch_interaction_style", "buttons_crosshair");|' src/defaultsettings.cpp
 grep -q 'N_("Skill")' src/gui/touchscreenlayout.cpp || { echo "touch label patch failed"; exit 1; }
 grep -q 'buttons_crosshair' src/defaultsettings.cpp || { echo "interaction style patch failed"; exit 1; }
+
+# --- custom touch button: FORM (cycles the rubber form) ---
+python3 - <<'PYEOF'
+import sys
+def patch(path, old, new):
+    s = open(path).read()
+    if new.strip().split("\n")[0] in s and old not in s:
+        return  # already applied
+    if old not in s:
+        print("PATCH ANCHOR MISSING in", path, ":", old[:60]); sys.exit(1)
+    open(path, "w").write(s.replace(old, new, 1))
+    print("patched", path)
+
+patch("src/client/keys.h", "\t\tDROP,\n", "\t\tDROP,\n\t\tPB_FORM,\n")
+patch("src/gui/touchscreenlayout.h", "\tdrop_id,\n", "\tdrop_id,\n\tpb_form_id,\n")
+patch("src/gui/touchscreenlayout.cpp", '\t"drop",\n', '\t"drop",\n\t"pb_form",\n')
+patch("src/gui/touchscreenlayout.cpp", '\tN_("Drop"),\n', '\tN_("Drop"),\n\tN_("Form"),\n')
+patch("src/gui/touchscreenlayout.cpp", '\t"drop_btn.png",\n', '\t"drop_btn.png",\n\t"form_btn.png",\n')
+patch("src/gui/touchcontrols.cpp", "\t\tcase drop_id:\n\t\t\treturn KeyType::DROP;\n",
+      "\t\tcase drop_id:\n\t\t\treturn KeyType::DROP;\n\t\tcase pb_form_id:\n\t\t\treturn KeyType::PB_FORM;\n")
+patch("src/client/game.cpp", "\t} else if (wasKeyDown(KeyType::INVENTORY)) {",
+      "\t} else if (wasKeyDown(KeyType::PB_FORM)) {\n"
+      "\t\tif (client->modsLoaded())\n"
+      "\t\t\tclient->sendChatMessage(L\"/formnext\");\n"
+      "\t} else if (wasKeyDown(KeyType::INVENTORY)) {")
+print("form button patch done")
+PYEOF
+# button icon: copy our own art into the engine texture pack so the button renders
+cp pirateblocks/mods/pb_rubber/textures/pb_icon_cloud.png textures/base/pack/form_btn.png
+test -f textures/base/pack/form_btn.png || { echo "form button texture missing"; exit 1; }
+grep -q 'pb_form_id' src/gui/touchscreenlayout.h || { echo "form button id patch failed"; exit 1; }
 cd "$GITHUB_WORKSPACE"
 
 # --- android patches ---
@@ -60,9 +91,9 @@ PYEOF
 ./gradlew app:assembleDebug --no-daemon --console=plain
 
 APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
-cp "$APK" "$GITHUB_WORKSPACE/PirateBlocks-v7.0.apk"
-echo "apk_size=$(stat -c%s "$GITHUB_WORKSPACE/PirateBlocks-v7.0.apk")" >> "$GITHUB_OUTPUT"
-sha256sum "$GITHUB_WORKSPACE/PirateBlocks-v7.0.apk" | tee "$GITHUB_WORKSPACE/PirateBlocks-v7.0.apk.sha256"
+cp "$APK" "$GITHUB_WORKSPACE/PirateBlocks-v7.1.apk"
+echo "apk_size=$(stat -c%s "$GITHUB_WORKSPACE/PirateBlocks-v7.1.apk")" >> "$GITHUB_OUTPUT"
+sha256sum "$GITHUB_WORKSPACE/PirateBlocks-v7.1.apk" | tee "$GITHUB_WORKSPACE/PirateBlocks-v7.1.apk.sha256"
 
 # --- source zip (game dir + android local changes doc) ---
 cd "$GITHUB_WORKSPACE"
@@ -74,5 +105,5 @@ cat > ANDROID-LOCAL-CHANGES.md <<'EOF'
 - app icon replaced with Pirate Blocks original art
 Build: JDK 17, Android SDK platform 34, NDK 30.0.16248370, ./gradlew app:assembleDebug
 EOF
-zip -qr pirate-blocks-v7.0-source.zip luanti/games/pirateblocks ANDROID-LOCAL-CHANGES.md
+zip -qr pirate-blocks-v7.1-source.zip luanti/games/pirateblocks ANDROID-LOCAL-CHANGES.md
 echo DONE

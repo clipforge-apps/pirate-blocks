@@ -234,6 +234,21 @@ local function ring(tex, n, r, up, s, jit, a0)
 	return out
 end
 
+-- rising steam: puffs stacked upward, each bigger than the last, drifting
+local function steam(x, y0, y1, z, n, s0, grow, spread)
+	local out = {}
+	n = n or 5
+	for i = 1, n do
+		local f = (n > 1) and ((i - 1) / (n - 1)) or 0
+		local sz = s0 * (1 + (grow or 0.45) * f)
+		local dx = math.sin(i * 2.3) * (spread or 0.06) * (0.25 + f)
+		local dz = math.cos(i * 1.7) * (spread or 0.06) * (0.25 + f)
+		out[#out + 1] = box(CLOUD_TEX[(i - 1) % #CLOUD_TEX + 1], sz, sz * 0.88, sz,
+			x + dx, y0 + (y1 - y0) * f, z + dz)
+	end
+	return out
+end
+
 local function mirror(list)
 	local out = {}
 	for _, b in ipairs(list) do
@@ -253,23 +268,43 @@ PROPS.deckhand = {
 }
 
 -- blue bounce form: soft white cloth collar at the shoulders
-PROPS.balloon = ring("collar", 10, 0.40, 0.98, 0.24, 0.03)
+do
+	local list = ring("collar", 8, 0.36, 0.94, 0.20, 0.03)
+	for _, c in ipairs({{0.28, -0.16}, {-0.28, -0.16}, {0.0, -0.30}, {0.30, 0.16}, {-0.30, 0.16}}) do
+		for _, b in ipairs(steam(c[1], 1.02, 1.78, c[2], 6, 0.16, 0.45, 0.10)) do
+			list[#list + 1] = b
+		end
+	end
+	PROPS.balloon = list
+end
 
--- giant fist form: big fist held out to the side, four fingers, thumb,
--- shoulder pads so the silhouette reads wide
+-- giant fist form: a normal arm that swells at the wrist into a huge fist
 do
 	local t = {
-		box("titan", 0.34, 0.34, 0.34, 0.52, 0.90, 0.06),
-		box("titan", 0.52, 0.50, 0.48, 0.72, 1.06, 0.18),
-		box("titan", 0.16, 0.24, 0.20, 0.50, 0.76, 0.22),
-		box("titan", 0.34, 0.24, 0.34, 0.32, 1.26, 0.02),
+		-- shoulder + upper arm
+		box("titan", 0.40, 0.34, 0.40, 0.34, 1.26, 0.04),
+		box("titan", 0.30, 0.36, 0.30, 0.46, 1.00, 0.06),
+		-- the swelling: each segment bigger than the one before it
+		box("titan", 0.38, 0.32, 0.38, 0.58, 0.92, 0.08),
+		box("titan", 0.50, 0.40, 0.48, 0.72, 0.94, 0.10),
+		box("titan", 0.62, 0.48, 0.58, 0.88, 0.98, 0.11),
+		-- the fist itself
+		box("titan", 0.92, 0.80, 0.86, 1.14, 1.02, 0.12),
+		-- stepped corners so the fist reads round, not like a crate
+		box("titan", 0.70, 0.12, 0.66, 1.14, 1.46, 0.12),
+		box("titan", 0.66, 0.14, 0.62, 1.14, 0.58, 0.12),
+		box("titan", 0.12, 0.56, 0.60, 1.62, 1.02, 0.12),
+		box("titan", 0.20, 0.26, 0.20, 0.70, 0.94, -0.16),   -- thumb
+		-- knuckles across the front of the fist
+		box("titan", 0.16, 0.16, 0.16, 0.98, 1.26, 0.42),
+		box("titan", 0.16, 0.16, 0.16, 1.12, 1.26, 0.44),
+		box("titan", 0.16, 0.16, 0.16, 1.26, 1.24, 0.44),
+		box("titan", 0.14, 0.14, 0.14, 1.38, 1.22, 0.42),
+		-- shoulder pads so the silhouette stays wide
+		box("titan", 0.34, 0.24, 0.34, 0.32, 1.30, 0.02),
 		box("titan", 0.34, 0.24, 0.34, -0.32, 1.26, 0.02),
+		-- steam off the swollen wrist
 	}
-	local fy = {1.22, 1.26, 1.26, 1.22}
-	for i = 1, 4 do
-		t[#t + 1] = box("titan", 0.12, 0.18, 0.28, 0.50 + (i - 1) * 0.14,
-			fy[i], 0.38)
-	end
 	PROPS.titan = t
 end
 
@@ -357,28 +392,32 @@ do
 		box("iron", 0.32, 0.24, 0.32, 0.50, 0.42, 0.12),
 	}
 	local list = mirror(arm)
-	-- 11 puffs, irregular: three at the back of the neck, two per side,
-	-- two over the shoulders, one on top
-	local puffs = {
-		{0.00, 1.50, -0.28, 0.42}, {0.24, 1.50, -0.24, 0.36},
-		{-0.24, 1.50, -0.24, 0.36}, {0.40, 1.46, 0.02, 0.40},
-		{-0.40, 1.46, 0.02, 0.40}, {0.40, 1.40, 0.22, 0.32},
-		{-0.40, 1.40, 0.22, 0.32}, {0.22, 1.46, 0.30, 0.30},
-		{-0.22, 1.46, 0.30, 0.30}, {0.00, 1.48, 0.34, 0.34},
-		{0.00, 1.62, -0.06, 0.28},
+	-- steam rising off the shoulders and the back of the neck
+	local cols = {
+		{0.00, -0.30}, {0.26, -0.26}, {-0.26, -0.26},
+		{0.40, -0.02}, {-0.40, -0.02},
 	}
-	for _, q in ipairs(puffs) do
-		list[#list + 1] = box("cloud", q[4], q[4] * 0.82, q[4], q[1], q[2], q[3])
+	for _, c in ipairs(cols) do
+		for _, b in ipairs(steam(c[1], 1.44, 2.02, c[2], 6, 0.17, 0.5, 0.10)) do
+			list[#list + 1] = b
+		end
 	end
-	list[#list + 1] = box("cloud", 0.30, 0.24, 0.30, 0.50, 0.42, 0.12)
-	list[#list + 1] = box("cloud", 0.30, 0.24, 0.30, -0.50, 0.42, 0.12)
+	-- steam off the wrists
+	for _, b in ipairs(steam(0.50, 0.44, 0.80, 0.12, 5, 0.13, 0.4, 0.05)) do list[#list + 1] = b end
+	for _, b in ipairs(steam(-0.50, 0.44, 0.80, 0.12, 5, 0.13, 0.4, 0.05)) do list[#list + 1] = b end
 	for _, h in ipairs(hair()) do list[#list + 1] = h end
 	PROPS.ironhide = list
 end
 
 -- green coil form: collar, shoulder plates, spiky hair
 do
-	local list = ring("cloud", 12, 0.44, 1.30, 0.21, 0.05)
+	local list = {}
+	for i = 1, 8 do
+		local a = (i - 1) / 8 * math.pi * 2
+		for _, b in ipairs(steam(math.sin(a) * 0.34, 1.24, 1.86, math.cos(a) * 0.34, 5, 0.14, 0.45, 0.09)) do
+			list[#list + 1] = b
+		end
+	end
 	list[#list + 1] = box("plate", 0.34, 0.26, 0.34, 0.40, 1.10, 0.06)
 	list[#list + 1] = box("plate", 0.34, 0.26, 0.34, -0.40, 1.10, 0.06)
 	for _, h in ipairs(hair()) do list[#list + 1] = h end
@@ -407,9 +446,13 @@ do
 		box("cloud", 0.24, 0.24, 0.24, 0.00, 2.10, 0.00),
 		box("cloud", 0.20, 0.20, 0.20, 0.14, 2.02, -0.06),
 		box("cloud", 0.20, 0.20, 0.20, -0.14, 2.02, -0.06),
-		box("cloud", 0.30, 0.24, 0.30, 0.44, 1.10, 0.06),
-		box("cloud", 0.30, 0.24, 0.30, -0.44, 1.10, 0.06),
+
 	}
+	for _, c in ipairs({{0.42, -0.10}, {-0.42, -0.10}, {0.26, -0.30}, {-0.26, -0.30}}) do
+		for _, b in ipairs(steam(c[1], 1.18, 1.92, c[2], 6, 0.15, 0.45, 0.10)) do
+			list[#list + 1] = b
+		end
+	end
 	PROPS.dawn = list
 end
 
@@ -1361,6 +1404,23 @@ minetest.register_chatcommand("form", {
 			return true
 		end
 		set_form(player, k)
+		return true
+	end,
+})
+
+-- /formnext: cycle to the next unlocked form (used by the touch FORM button)
+minetest.register_chatcommand("formnext", {
+	description = S("Switch to your next unlocked form"),
+	func = function(name)
+		local player = minetest.get_player_by_name(name)
+		if not player then return false end
+		local set = unlocked_set(player)
+		local start = 1
+		for i, k in ipairs(FORM_ORDER) do if k == current_form(player) then start = i end end
+		for off = 1, #FORM_ORDER do
+			local k = FORM_ORDER[(start - 1 + off) % #FORM_ORDER + 1]
+			if set[k] then set_form(player, k) return true end
+		end
 		return true
 	end,
 })
