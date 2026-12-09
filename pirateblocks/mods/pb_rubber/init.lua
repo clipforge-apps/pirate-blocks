@@ -19,66 +19,69 @@ local FORMS = {
 	balloon = {
 		title = "Balloon Form",
 		desc = "Inflated like a balloon: huge bouncy jumps, slow gentle falls.",
-		speed = 0.9, jump = 1.6, gravity = 0.35, armor = 60,
-		size = 1.35, sizex = 1.45, sizey = 1.3, glow = 3,
+		speed = 1.25, jump = 1.6, gravity = 0.4, armor = 60,
+		size = 1.5, sizex = 1.55, sizey = 1.4, glow = 3, dur = 15,
+		weak = {speed = 0.8, secs = 8, why = "recovery"},
 		skin = "pb_skin_balloon.png", tag = "#9fdcff", arm = "balloon",
 		aura = {tex = "pb_aura_bubble.png", amount = 5, size = 3.4, glow = 8, vy = 0.7, spread = 1.0},
-		skill = "Cannonball", skill_desc = "launch yourself sky-high (press E)",
-		skill_cd = 8,
+		skill = "Compressed Cannon", skill_desc = "compress, then fire a 45-damage cannon punch that knocks foes 4 blocks back (press E)",
+		skill_cd = 20,
 	},
 	fleet = {
 		title = "Fleet Form",
 		desc = "Blood pumping hot: blistering speed and a vanishing dash.",
-		speed = 1.65, jump = 1.15, gravity = 1, armor = 80, size = 0.95, glow = 8, arm = "fleet",
+		speed = 1.65, jump = 1.3, gravity = 1, armor = 68, size = 0.9, glow = 8, arm = "fleet", dur = 12,
 		skin = "pb_skin_fleet.png", tag = "#ff5a4a",
 		aura = {tex = "pb_aura_red.png", amount = 7, size = 3.0, glow = 13, vy = 1.8, spread = 0.7},
 		weapon = "pb_rubber:jet_fists",
-		skill = "Vanish Dash", skill_desc = "dash so fast you blur (press E)",
-		skill_cd = 3,
+		skill = "Rapid Barrage", skill_desc = "five blood-hot punches, 8 damage each (press E)",
+		skill_cd = 12,
 	},
 	ironhide = {
 		title = "Ironhide Form",
 		desc = "Rubber hardened like armor plate: crushing fists, heavy guard.",
-		speed = 0.85, jump = 0.95, gravity = 1, armor = 95,
-		size = 1.18, sizex = 1.28, sizey = 1.15, glow = 5, arm = "ironhide",
+		speed = 0.65, jump = 0.95, gravity = 1, armor = 95,
+		size = 1.18, sizex = 1.8, sizey = 1.2, glow = 5, arm = "ironhide", dur = 10,
 		skin = "pb_skin_ironhide.png", tag = "#b8c2d4",
 		aura = {tex = "pb_aura_iron.png", amount = 6, size = 2.6, glow = 10, vy = 0.8, spread = 1.1},
 		weapon = "pb_rubber:iron_fists",
-		skill = "Shock Stomp", skill_desc = "slam the ground, hurting all nearby foes (press E)",
-		skill_cd = 10,
+		skill = "Rebound Fortress", skill_desc = "take the hit, then release a 35-damage shockwave (press E)",
+		skill_cd = 22,
 	},
 	titan = {
 		title = "Titan Form",
 		desc = "Giant-sized fists: slow, but every blow lands like a cannon.",
 		speed = 0.75, jump = 0.9, gravity = 1, armor = 50,
-		size = 1.75, sizex = 1.6, sizey = 1.75, glow = 5, arm = "titan",
+		size = 1.75, sizex = 1.6, sizey = 1.75, glow = 5, arm = "titan", dur = 8,
+		weak = {speed = 0.5, secs = 4, why = "shrunk"},
 		skin = "pb_skin_titan.png", tag = "#ffa040",
 		aura = {tex = "pb_aura_ember.png", amount = 9, size = 3.4, glow = 13, vy = 1.2, spread = 1.3},
 		weapon = "pb_rubber:titan_fist",
-		skill = "Ground Breaker", skill_desc = "a colossal slam that wrecks everything around you (press E)",
-		skill_cd = 15,
+		skill = "Titan Slam", skill_desc = "7-block giant-fist slam: 38 damage and 3 blocks of knockback (press E)",
+		skill_cd = 18,
 	},
 	coil = {
 		title = "Coil Form",
 		desc = "Serpent style: whip-fast, long-reach strikes and a viper dash.",
-		speed = 1.35, jump = 1.2, gravity = 0.9, armor = 70,
-		size = 1.1, sizex = 0.95, sizey = 1.12, glow = 7, arm = "coil",
+		speed = 1.9, jump = 1.25, gravity = 0.9, armor = 45,
+		size = 1.05, sizex = 0.95, sizey = 1.1, glow = 7, arm = "coil", dur = 12,
 		skin = "pb_skin_coil.png", tag = "#78f090",
 		aura = {tex = "pb_aura_violet.png", amount = 6, size = 2.8, glow = 12, vy = 1.0, spread = 0.9},
 		weapon = "pb_rubber:coil_lash",
-		skill = "Viper Dash", skill_desc = "a long coiling lunge (press E)",
-		skill_cd = 4,
+		skill = "Serpent Rush", skill_desc = "three curving whip punches, 20 damage each (press E)",
+		skill_cd = 18,
 	},
 	dawn = {
 		title = "Dawn Form",
 		desc = "Sun-awakened rubber: glowing, swift and mighty. The Pirate King's peak.",
-		speed = 1.45, jump = 1.45, gravity = 0.9, armor = 30,
-		size = 1.45, sizex = 1.35, sizey = 1.45, glow = 15, arm = "dawn",
+		speed = 1.7, jump = 1.6, gravity = 0.9, armor = 30,
+		size = 1.3, sizex = 1.3, sizey = 1.3, glow = 15, arm = "dawn", dur = 12,
+		weak = {speed = 0.6, secs = 15, why = "exhausted"},
 		skin = "pb_skin_dawn.png", tag = "#ffe27a",
 		aura = {tex = "pb_aura_dawn.png", amount = 12, size = 3.8, glow = 15, vy = 1.5, spread = 1.2},
 		weapon = "pb_rubber:dawn_fists",
-		skill = "Rising Sun Burst", skill_desc = "erupt upward in a burst of dawn fire (press E)",
-		skill_cd = 18,
+		skill = "World Bounce", skill_desc = "rubberize the ground for 6 blocks: 40 damage and foes bounce away (press E)",
+		skill_cd = 35,
 	},
 }
 local FORM_ORDER = {"normal", "balloon", "fleet", "ironhide", "titan", "coil", "dawn"}
@@ -105,6 +108,20 @@ local function burst(pos, n, tex)
 		texture = tex or "pb_rubber_glow.png",
 		glow = 10,
 	})
+end
+
+-- shove everything around the player outward (used by the heavy forms)
+local function knock(player, radius, power)
+	local pos = player:get_pos()
+	for _, obj in ipairs(minetest.get_objects_inside_radius(pos, radius)) do
+		if obj ~= player then
+			local ent = obj:get_luaentity()
+			if ent and ent.name and ent.name ~= "__builtin:item" then
+				local d = vector.direction(pos, obj:get_pos())
+				add_vel(obj, {x = d.x * power, y = power * 0.5, z = d.z * power})
+			end
+		end
+	end
 end
 
 local function aoe(player, radius, dmg)
@@ -608,7 +625,10 @@ local function apply_form(player)
 		return
 	end
 	local f = FORMS[current_form(player)]
-	player:set_physics_override({speed = f.speed, jump = f.jump, gravity = f.gravity})
+	local w = pb_rubber.weak and pb_rubber.weak[player:get_player_name()]
+	local spd = f.speed
+	if w and w.expires and w.expires > minetest.get_us_time() then spd = spd * w.speed end
+	player:set_physics_override({speed = spd, jump = f.jump, gravity = f.gravity})
 	local armor = f.armor
 	if meta:get_int("pb_god") == 1 then armor = 0 end
 	player:set_armor_groups({fleshy = armor})
@@ -636,6 +656,16 @@ local function set_form(player, key)
 	local f = FORMS[key]
 	if not f then return end
 	local nm = player:get_player_name()
+	pb_rubber.switch_lock = pb_rubber.switch_lock or {}
+	local lock = pb_rubber.switch_lock[nm]
+	if key ~= "normal" and key ~= current_form(player) and lock and lock > minetest.get_us_time() then
+		minetest.chat_send_player(nm, minetest.colorize("#ff9060",
+			S("Still settling from the last switch (@1s)", math.ceil((lock - minetest.get_us_time()) / 1000000))))
+		return
+	end
+	if key ~= "normal" and key ~= current_form(player) then
+		pb_rubber.switch_lock[nm] = minetest.get_us_time() + 3 * 1000000
+	end
 	local rc = pb_rubber.form_recharge and pb_rubber.form_recharge[nm]
 	if key ~= "normal" and rc and rc > minetest.get_us_time() then
 		minetest.chat_send_player(nm, minetest.colorize("#ff9060",
@@ -643,7 +673,7 @@ local function set_form(player, key)
 		return
 	end
 	if pb_rubber.form_end then
-		local dur = pb_rubber.FORM_DURATION or 90
+		local dur = f.dur or pb_rubber.FORM_DURATION or 90
 		pb_rubber.form_end[nm] = (key ~= "normal") and (minetest.get_us_time() + dur * 1000000) or nil
 		if key ~= "normal" then pb_rubber.form_recharge[nm] = nil end
 	end
@@ -891,20 +921,33 @@ local function use_skill(player)
 	local dir = player:get_look_dir()
 	if key == "normal" then
 		add_vel(player, {x = dir.x * 8, y = 2, z = dir.z * 8})
-	elseif key == "balloon" then
-		add_vel(player, {x = dir.x * 6, y = 13, z = dir.z * 6})
 	elseif key == "fleet" then
-		add_vel(player, {x = dir.x * 16, y = 1.5, z = dir.z * 16})
-	elseif key == "ironhide" then
-		aoe(player, 4, 8)
-		add_vel(player, {x = 0, y = 3, z = 0})
+		-- Rapid Barrage: five blood-hot punches, 8 damage each
+		for i = 1, 5 do aoe(player, 3.5, 8) end
+		add_vel(player, {x = dir.x * 6, y = 1.5, z = dir.z * 6})
 	elseif key == "titan" then
-		aoe(player, 6, 14)
+		-- Titan Slam: 7-block reach, 38 damage, 3 blocks of knockback
+		aoe(player, 7, 38)
+		knock(player, 7, 3)
+	elseif key == "ironhide" then
+		-- Rebound Fortress: absorb, then a 35-damage shockwave
+		aoe(player, 6, 35)
+		knock(player, 6, 2)
+		add_vel(player, {x = 0, y = 2, z = 0})
+	elseif key == "balloon" then
+		-- Compressed Cannon: 45 damage, 4 blocks of knockback
+		aoe(player, 7, 45)
+		knock(player, 7, 4)
+		add_vel(player, {x = dir.x * 4, y = 6, z = dir.z * 4})
 	elseif key == "coil" then
-		add_vel(player, {x = dir.x * 22, y = 2, z = dir.z * 22})
+		-- Serpent Rush: three curving punches, 20 damage each
+		for i = 1, 3 do aoe(player, 6, 20) end
+		add_vel(player, {x = dir.x * 14, y = 2, z = dir.z * 14})
 	elseif key == "dawn" then
-		aoe(player, 7, 12)
-		add_vel(player, {x = dir.x * 4, y = 14, z = dir.z * 4})
+		-- World Bounce: rubberize the ground, 40 damage, foes bounce away
+		aoe(player, 6, 40)
+		knock(player, 6, 5)
+		add_vel(player, {x = dir.x * 4, y = 10, z = dir.z * 4})
 	end
 	minetest.chat_send_player(name, minetest.colorize("#80e0ff", f.skill .. "!"))
 	burst(player:get_pos(), 44)
@@ -1316,12 +1359,26 @@ local function hud_update(player)
 	local key = current_form(player)
 
 	if key ~= "normal" and pb_rubber.form_end[name] and now > pb_rubber.form_end[name] then
+		local ended = FORMS[key]
 		pb_rubber.form_end[name] = nil
 		pb_rubber.form_recharge[name] = now + pb_rubber.FORM_RECHARGE * 1000000
+		pb_rubber.weak = pb_rubber.weak or {}
+		if ended and ended.weak then
+			pb_rubber.weak[name] = {speed = ended.weak.speed, expires = now + ended.weak.secs * 1000000}
+			minetest.chat_send_player(name, minetest.colorize("#ff9060",
+				S("The form left you @1: slowed for @2s.", ended.weak.why, ended.weak.secs)))
+		end
 		set_form(player, "normal")
 		minetest.chat_send_player(name, minetest.colorize("#ff9060",
 			S("Your form ran out. Recharging for @1s.", pb_rubber.FORM_RECHARGE)))
 		key = current_form(player)
+	end
+
+	-- clear the post-form weakness once it has run its course
+	local wk = pb_rubber.weak and pb_rubber.weak[name]
+	if wk and wk.expires and now > wk.expires then
+		pb_rubber.weak[name] = nil
+		apply_form(player)
 	end
 
 	-- hearts: 1 heart = 2 hp
@@ -1354,7 +1411,7 @@ local function hud_update(player)
 	local frac, label = nil, FORMS[key].title
 	if key ~= "normal" and pb_rubber.form_end[name] then
 		local left = math.max(0, (pb_rubber.form_end[name] - now) / 1000000)
-		frac = left / pb_rubber.FORM_DURATION
+		frac = left / ((FORMS[key] and FORMS[key].dur) or pb_rubber.FORM_DURATION)
 		label = ("%s   %ds"):format(FORMS[key].title, math.ceil(left))
 	elseif pb_rubber.form_recharge[name] and pb_rubber.form_recharge[name] > now then
 		label = S("Recharging   @1s", math.ceil((pb_rubber.form_recharge[name] - now) / 1000000))

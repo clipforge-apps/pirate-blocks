@@ -19,12 +19,12 @@ jobs:
         run: bash ci/build_apk.sh
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v7.1
-          name: Pirate Blocks v7.1
+          tag_name: v7.2
+          name: Pirate Blocks v7.2
           body: |
-            Pirate Blocks v7.1 - voxel pirate survival for Android (arm64). Eat the Stretchberry, master six rubber forms, chase the First Crown through 13 quests.\n\nThis build reworks all seven form looks: distinct detailed skins with shading and trim, hard size differences (Titan 1.75x, Dawn 1.45x, Balloon 1.35x round, Ironhide 1.18x), per-form coloured auras, a giant bronze gauntlet for the Titan form, oversized plated arms with a white cloud collar for Ironhide, and sparkles on the final Dawn form. Fixes the form-lineup statue facing.
-            Source: pirate-blocks-v7.1-source.zip (GPLv3; engine Luanti 5.18.1 LGPL, base game Mineclonia GPLv3/CC-BY-SA).
+            Pirate Blocks v7.2 - voxel pirate survival for Android (arm64). Eat the Stretchberry, master six rubber forms, chase the First Crown through 13 quests.\n\nThis build gives every form the real transformation mechanics: Fleet runs on blood-pump speed with steam and a five-punch barrage, Titan inflates one limb into a giant fist for a 7-block 38-damage slam and is then left shrunk and slowed, Ironhide tanks 65% speed for a 35-damage rebound shockwave, Balloon compresses for a 45-damage cannon punch, Coil whips three 20-damage curving punches, and Dawn rubberizes the ground for 40 damage then leaves you exhausted. Forms now last 8 to 15 seconds each with their own weakness afterwards, and switching forms has a 3-second settle time.
+            Source: pirate-blocks-v7.2-source.zip (GPLv3; engine Luanti 5.18.1 LGPL, base game Mineclonia GPLv3/CC-BY-SA).
           files: |
-            PirateBlocks-v7.1.apk
-            PirateBlocks-v7.1.apk.sha256
-            pirate-blocks-v7.1-source.zip
+            PirateBlocks-v7.2.apk
+            PirateBlocks-v7.2.apk.sha256
+            pirate-blocks-v7.2-source.zip
