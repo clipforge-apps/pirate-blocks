@@ -142,8 +142,13 @@ end
 -- ---------- form state ----------
 local function unlocked_set(player)
 	local raw = player:get_meta():get_string("pb_forms")
-	if raw == "" then raw = "normal" end
 	local set = {}
+	if raw == "" then
+		-- a fresh save starts with every form available, so a new player can
+		-- try all of them without finishing the story first
+		for k in pairs(FORMS) do set[k] = true end
+		return set
+	end
 	for k in raw:gmatch("[^,]+") do set[k] = true end
 	set.normal = true
 	return set
@@ -1216,7 +1221,29 @@ minetest.register_globalstep(function(dtime)
 		local nm = player:get_player_name()
 		local down = player:get_player_control().aux1 and true or false
 		if down and not aux_held[nm] then
-			use_skill(player)
+			-- one control, one job: no form active means aux1 applies the
+			-- selected form item, an active form means aux1 fires its skill
+			if player:get_meta():get_int("pb_rubber") == 1 then
+				use_skill(player)
+			else
+				local inv = player:get_inventory()
+				local stack = inv and inv:get_stack("main", player:get_wield_index())
+				local inm = stack and stack:get_name() or ""
+				if inm:sub(1, 15) == "pb_rubber:form_" then
+					local k = inm:sub(16)
+					if k == "switch" then
+						local set = unlocked_set(player)
+						local start = 1
+						for i, kk in ipairs(FORM_ORDER) do if kk == current_form(player) then start = i end end
+						for off = 1, #FORM_ORDER do
+							local kk = FORM_ORDER[(start - 1 + off) % #FORM_ORDER + 1]
+							if set[kk] then set_form(player, kk) break end
+						end
+					elseif FORMS[k] then
+						set_form(player, k)
+					end
+				end
+			end
 		end
 		aux_held[nm] = down
 	end
