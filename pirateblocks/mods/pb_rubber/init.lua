@@ -1256,28 +1256,6 @@ end)
 
 minetest.log("action", "[pb_rubber] loaded (six forms, skins, statues)")
 
--- v7 experiment: per-limb box model rendered as one mesh
-minetest.register_entity("pb_rubber:model_box", {
-	initial_properties = {
-		visual = "mesh",
-		mesh = "pb_model_titan.obj",
-		textures = {"pb_model_titan.png"},
-		physical = false,
-		pointable = false,
-		collide_with_objects = false,
-		glow = 3,
-	},
-})
-
-minetest.register_entity("pb_rubber:test_cube", {
-	initial_properties = {
-		visual = "mesh",
-		mesh = "pb_testcube.obj",
-		textures = {"pb_skin_titan.png"},
-		physical = false, pointable = false, collide_with_objects = false,
-	},
-})
-
 -- One hotbar item per form: the hotbar becomes a row of tappable form icons.
 local function refresh_form_items(player)
 	local inv = player:get_inventory()
